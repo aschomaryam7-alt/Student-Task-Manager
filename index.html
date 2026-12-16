@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Task Manager</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ff6a88, #a06bff, #4facfe);
+    display: flex; justify-content: center; padding: 30px 15px;
+  }
+  .box {
+    background: white; width: 100%; max-width: 480px;
+    border-radius: 20px; padding: 25px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    height: fit-content;
+  }
+  h1 { text-align: center; color: #333; font-size: 26px; }
+  h1 span { color: #a06bff; }
+  p.sub { text-align: center; color: #888; font-size: 14px; margin: 8px 0 20px; }
+  .input-row { display: flex; gap: 10px; }
+  input {
+    flex: 1; padding: 13px; border: 2px solid #eee;
+    border-radius: 12px; outline: none; font-size: 15px;
+  }
+  input:focus { border-color: #a06bff; }
+  .add-btn {
+    background: linear-gradient(135deg, #ff6a88, #a06bff);
+    color: white; border: none; padding: 0 20px;
+    border-radius: 12px; font-weight: 700; cursor: pointer;
+  }
+  .filters { display: flex; gap: 8px; margin: 18px 0; justify-content: center; }
+  .filters button {
+    border: 1px solid #ddd; background: #f9f9f9;
+    padding: 7px 14px; border-radius: 20px; cursor: pointer;
+  }
+  .filters button.active { background: #a06bff; color: white; border-color: #a06bff; }
+  ul { list-style: none; }
+  li {
+    display: flex; align-items: center; gap: 10px;
+    background: #f9f9ff; padding: 12px;
+    border-radius: 12px; margin-bottom: 10px;
+  }
+  li.done span.task-text { text-decoration: line-through; color: #aaa; }
+  li span.task-text { flex: 1; }
+  .del { background: #ffe1e1; color: #ff4444; border: none; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+  .count { text-align: center; margin-top: 15px; color: #888; font-size: 14px; }
+  .footer { text-align: center; margin-top: 10px; font-size: 12px; color: #aaa; }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <h1>📚 Student <span>Task Manager</span></h1>
+  <p class="sub">Add your homework, assignment & tasks here</p>
+
+  <div class="input-row">
+    <input type="text" id="taskInput" placeholder="e.g. Math Homework - Page 45">
+    <button class="add-btn" onclick="addTask()">Add +</button>
+  </div>
+
+  <div class="filters">
+    <button class="active" onclick="filterTask('all', this)">All</button>
+    <button onclick="filterTask('active', this)">Pending</button>
+    <button onclick="filterTask('done', this)">Done</button>
+  </div>
+
+  <ul id="taskList"></ul>
+  <div class="count" id="count">No tasks yet. Add your first task!</div>
+  <div class="footer">Made by AschoMaryam | HTML • CSS • JavaScript</div>
+</div>
+
+<script>
+  let tasks = [
+    { text: "Math Homework - Page 45", done: false },
+    { text: "English Assignment", done: true }
+  ];
+  let filter = 'all';
+
+  function render() {
+    const list = document.getElementById('taskList');
+    list.innerHTML = '';
+    let shown = tasks.filter(t => {
+      if (filter === 'active') return !t.done;
+      if (filter === 'done') return t.done;
+      return true;
+    });
+    shown.forEach((t) => {
+      let realIndex = tasks.indexOf(t);
+      let li = document.createElement('li');
+      if (t.done) li.classList.add('done');
+      li.innerHTML = `<input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${realIndex})"><span class="task-text">${t.text}</span><button class="del" onclick="deleteTask(${realIndex})">Delete</button>`;
+      list.appendChild(li);
+    });
+    let pending = tasks.filter(t => !t.done).length;
+    document.getElementById('count').innerText = `Total: ${tasks.length} | Pending: ${pending} | Done: ${tasks.length - pending}`;
+  }
+  function addTask() {
+    let input = document.getElementById('taskInput');
+    if (input.value.trim() === '') return;
+    tasks.push({ text: input.value, done: false });
+    input.value = '';
+    render();
+  }
+  function toggleTask(i) { tasks[i].done = !tasks[i].done; render(); }
+  function deleteTask(i) { tasks.splice(i, 1); render(); }
+  function filterTask(f, btn) {
+    filter = f;
+    document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+  document.getElementById('taskInput').addEventListener('keypress', function(e){ if(e.key === 'Enter') addTask(); });
+  render();
+</script>
+
+</body>
+</html>
